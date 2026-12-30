@@ -4,7 +4,7 @@
   <img src="csv-mapper-logo.svg" width="500" alt="csv-mapper-logo">
 </div>
 
-![Version](https://img.shields.io/badge/version-1.2.0-blue)
+![Version](https://img.shields.io/badge/version-1.3.0-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![API](https://img.shields.io/badge/API-19%2B-brightgreen)
 
@@ -83,11 +83,11 @@ maven { url 'https://jitpack.io' }
 ### 2. 添加依赖
 
 ```groovy
-implementation 'com.github.starseaway:csv-mapper:1.2.0'
+implementation 'com.github.starseaway:csv-mapper:1.3.0'
 ```
 
 ```kotlin
-implementation("com.github.starseaway:csv-mapper:1.2.0")
+implementation("com.github.starseaway:csv-mapper:1.3.0")
 ```
 
 ---
@@ -217,6 +217,21 @@ id,name,age,motto
 8,塔里克,33,我曾踏足山巅，也曾进入低谷，二者都让我受益良多。
 9,佐伊,14,时光啊就像潮水，它送来了一切，也会带走一切。
 ```
+
+#### UTF-8 字节序标记（BOM）
+
+向表格软件导出时，可开启 `writeBom(true)` 帮助识别中文。此选项仅适用于 UTF-8，默认关闭。
+
+```java
+void test() {
+    CsvWriteConfig config = CsvWriteConfig.builder()
+            .writeBom(true)
+            .build();
+    CsvMapper.serialize(file, users, config);
+}
+```
+
+每个写入器只在输出开头写入一次 BOM。读取 UTF-8 文件或流时，框架自动跳过开头的 BOM。
 
 ### 3. 读取 CSV
 
