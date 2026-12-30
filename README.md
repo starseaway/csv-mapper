@@ -4,7 +4,7 @@
   <img src="csv-mapper-logo.svg" width="500" alt="csv-mapper-logo">
 </div>
 
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![API](https://img.shields.io/badge/API-19%2B-brightgreen)
 
@@ -52,6 +52,8 @@ CsvMapper 是一个给 Android 项目用的 CSV 文件读写与对象映射框�
 
 - 列表中的每个元素对应一行，元素既可以是注解对象，也可以是 `int[]`、`List<Integer>`、`String` 这类数组、集合或单值。
 
+- 批量读写支持逐行进度回调，写入时可自定义表头、按索引生成数据行。
+
 - 同时支持文件和输入 / 输出流，Android 的 assets、`Uri` 可以直接读写。
 
 - 大文件场景下提供逐行迭代器，不必担心 OOM。
@@ -81,11 +83,11 @@ maven { url 'https://jitpack.io' }
 ### 2. 添加依赖
 
 ```groovy
-implementation 'com.github.starseaway:csv-mapper:1.1.0'
+implementation 'com.github.starseaway:csv-mapper:1.2.0'
 ```
 
 ```kotlin
-implementation("com.github.starseaway:csv-mapper:1.1.0")
+implementation("com.github.starseaway:csv-mapper:1.2.0")
 ```
 
 ---
@@ -263,8 +265,8 @@ void testArrayRow() {
 ```
 
 - 数组和集合的元素支持 `String`、基本类型及其包装类型。
-- 集合接口 `List` 使用 `ArrayList`，`Set` 使用 `LinkedHashSet`；具体的集合类型需要有无参构造函数。
-- 集合的元素类型需要通过 `CsvTypeToken` 声明；无法确定时按 `String` 处理。
+- 写入支持只读集合。读取时，`List` 使用 `ArrayList`，`Set` 使用 `LinkedHashSet`，指定具体集合类型时需要无参构造函数。
+- 读取集合时用 `CsvTypeToken` 声明元素类型，默认按 `String` 处理。
 
 其他类型可以注册自定义行适配器，自行决定一行如何与单元格互相转换：
 
@@ -291,6 +293,49 @@ void testRegisterRowAdapter() {
 }
 ```
 
+#### 批量读写进度
+
+`serialize` 和 `parse` 在每行处理成功后同步回调，表头和跳过的空行不计入进度。对象读写器的 `writeAll`、`readAll` 使用相同配置，每次调用单独计数。
+
+```java
+void test() {
+    CsvWriteConfig writeConfig = CsvWriteConfig.builder()
+            .onProgress((done, total) -> System.out.println(done + "/" + total))
+            .build();
+    CsvMapper.serialize(file, users, writeConfig);
+}
+
+void test() {
+    CsvConfig readConfig = CsvConfig.builder()
+            .onProgress((done, total) -> System.out.println("已读取 " + done + " 行"))
+            .build();
+    List<UserModel> result = CsvMapper.parse(file, UserModel.class, readConfig);
+}
+```
+
+- 写入进度表示已写入缓冲区的数据行数，`serialize` 正常返回时输出流已关闭。
+- 读取采用单遍解析，`total` 为 `CsvProgressListener.UNKNOWN_TOTAL`（-1）。
+- 在回调中抛出 `CancellationException` 可中止操作，已写入的内容由调用方处理。
+
+#### 自定义表头与按需写入
+
+通过 `header` 指定列名，写入时优先使用这些列名。`HeaderMode.ABSENT` 会省略表头。已备好的数组或集合列表可直接传给 `serialize`，需要逐行生成时传入行类型、总行数和行数据提供器。
+
+```java
+void test() {
+    int[] x = {1, 2, 3};
+    int[] y = {10, 20, 30};
+    CsvWriteConfig config = CsvWriteConfig.builder()
+            .header(Arrays.asList("x", "y"))
+            .onProgress((done, total) -> System.out.println(done + "/" + total))
+            .build();
+
+    CsvMapper.serialize(file, int[].class, x.length, config, i -> new int[]{x[i], y[i]});
+}
+```
+
+行索引从 0 开始，按顺序取值。读取带表头的数组或集合时使用 `HeaderMode.PRESENT`。
+
 ### 5. 流读写（assets / Uri）
 
 所有文件读写 API 都有对应的输入 / 输出流版本：
@@ -314,11 +359,11 @@ void testStream() {
 
 通过 `CsvConfig` 的 `headerMode` 控制首行是否为表头，读取和写入共用这一配置：
 
-| 模式         | 读取                   | 写入                  |
-|------------|----------------------|---------------------|
+| 模式           | 读取                                     | 写入                                   |
+|----------------|------------------------------------------|----------------------------------------|
 | `AUTO`（默认） | 注解对象读取表头；数组、集合、单值不读取 | 注解对象写出表头；数组、集合、单值不写 |
-| `PRESENT`  | 首行作为表头               | 写出行类型的表头            |
-| `ABSENT`   | 首行就是数据               | 不写表头                |
+| `PRESENT`      | 首行作为表头                             | 写出行类型的表头                       |
+| `ABSENT`       | 首行就是数据                             | 不写表头                               |
 
 例如读取一个带表头的数字表格：
 
