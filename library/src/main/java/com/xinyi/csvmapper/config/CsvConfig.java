@@ -1,5 +1,9 @@
 package com.xinyi.csvmapper.config;
 
+import com.xinyi.csvmapper.bind.CsvProgressListener;
+
+import org.jetbrains.annotations.Nullable;
+
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
@@ -48,6 +52,12 @@ public class CsvConfig {
      */
     private final boolean skipEmptyLines;
 
+    /**
+     * 批量读写进度监听器
+     */
+    @Nullable
+    private final CsvProgressListener progressListener;
+
     protected CsvConfig(Builder<?> builder) {
         this.delimiter = builder.delimiter;
         this.quoteChar = builder.quoteChar;
@@ -56,6 +66,7 @@ public class CsvConfig {
         this.headerMode = builder.headerMode;
         this.trimWhitespace = builder.trimWhitespace;
         this.skipEmptyLines = builder.skipEmptyLines;
+        this.progressListener = builder.progressListener;
     }
 
     public char getDelimiter() {
@@ -86,11 +97,23 @@ public class CsvConfig {
         return skipEmptyLines;
     }
 
+    @Nullable
+    public CsvProgressListener getProgressListener() {
+        return progressListener;
+    }
+
+    /**
+     * 创建解析配置构建器
+     */
+    public static Builder<?> builder() {
+        return new Builder<>();
+    }
+
     /**
      * 创建默认配置
      */
     public static CsvConfig defaultConfig() {
-        return new Builder<>().build();
+        return builder().build();
     }
 
     public static class Builder<T extends Builder<T>> {
@@ -102,6 +125,7 @@ public class CsvConfig {
         private HeaderMode headerMode = HeaderMode.AUTO;
         private boolean trimWhitespace = false;
         private boolean skipEmptyLines = true;
+        private CsvProgressListener progressListener;
 
         public Builder() { }
 
@@ -118,6 +142,7 @@ public class CsvConfig {
             this.headerMode = config.headerMode;
             this.trimWhitespace = config.trimWhitespace;
             this.skipEmptyLines = config.skipEmptyLines;
+            this.progressListener = config.progressListener;
         }
 
         /**
@@ -160,6 +185,17 @@ public class CsvConfig {
 
         public T skipEmptyLines(boolean skipEmptyLines) {
             this.skipEmptyLines = skipEmptyLines;
+            return self();
+        }
+
+        /**
+         * 监听批量读写进度，适用于 parse、serialize 及对象读写器的 readAll、writeAll
+         *
+         * @param listener 批量读写进度监听器
+         * @return 当前构建器
+         */
+        public T onProgress(@Nullable CsvProgressListener listener) {
+            this.progressListener = listener;
             return self();
         }
 

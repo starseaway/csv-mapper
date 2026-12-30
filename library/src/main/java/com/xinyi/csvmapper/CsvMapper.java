@@ -2,6 +2,7 @@ package com.xinyi.csvmapper;
 
 import com.xinyi.csvmapper.bind.CsvObjectReader;
 import com.xinyi.csvmapper.bind.CsvObjectWriter;
+import com.xinyi.csvmapper.bind.CsvRowProvider;
 import com.xinyi.csvmapper.bind.CsvTypeToken;
 import com.xinyi.csvmapper.bind.adapter.CsvRowAdapters;
 import com.xinyi.csvmapper.buffered.reader.BufferedCsvReader;
@@ -47,7 +48,10 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> List<T> parse(@NotNull File file, @NotNull CsvTypeToken<List<T>> csvTypeToken) throws IOException {
+    public static <T> List<T> parse(
+            @NotNull File file,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken
+    ) throws IOException {
         return parse(file, csvTypeToken, CsvConfig.defaultConfig());
     }
 
@@ -62,7 +66,11 @@ public final class CsvMapper {
      */
     @SuppressWarnings("unchecked")
     @NotNull
-    public static <T> List<T> parse(@NotNull File file, @NotNull CsvTypeToken<List<T>> csvTypeToken, @NotNull CsvConfig config) throws IOException {
+    public static <T> List<T> parse(
+            @NotNull File file,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken,
+            @NotNull CsvConfig config
+    ) throws IOException {
         CsvRowAdapter<T> rowAdapter = (CsvRowAdapter<T>) listElementAdapter(csvTypeToken);
         return parseList(FileIO.inputStream(file), rowAdapter, config);
     }
@@ -90,7 +98,11 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> List<T> parse(@NotNull File file, @NotNull Class<T> targetClass, @NotNull CsvConfig config) throws IOException {
+    public static <T> List<T> parse(
+            @NotNull File file,
+            @NotNull Class<T> targetClass,
+            @NotNull CsvConfig config
+    ) throws IOException {
         CsvRowAdapter<T> rowAdapter = CsvRowAdapters.get(targetClass);
         return parseList(FileIO.inputStream(file), rowAdapter, config);
     }
@@ -104,7 +116,10 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> List<T> parse(@NotNull InputStream inputStream, @NotNull CsvTypeToken<List<T>> csvTypeToken) throws IOException {
+    public static <T> List<T> parse(
+            @NotNull InputStream inputStream,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken
+    ) throws IOException {
         return parse(inputStream, csvTypeToken, CsvConfig.defaultConfig());
     }
 
@@ -119,7 +134,11 @@ public final class CsvMapper {
      */
     @SuppressWarnings("unchecked")
     @NotNull
-    public static <T> List<T> parse(@NotNull InputStream inputStream, @NotNull CsvTypeToken<List<T>> csvTypeToken, @NotNull CsvConfig config) throws IOException {
+    public static <T> List<T> parse(
+            @NotNull InputStream inputStream,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken,
+            @NotNull CsvConfig config
+    ) throws IOException {
         return parseList(inputStream, (CsvRowAdapter<T>) listElementAdapter(csvTypeToken), config);
     }
 
@@ -132,7 +151,10 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> List<T> parse(@NotNull InputStream inputStream, @NotNull Class<T> targetClass) throws IOException {
+    public static <T> List<T> parse(
+            @NotNull InputStream inputStream,
+            @NotNull Class<T> targetClass
+    ) throws IOException {
         return parse(inputStream, targetClass, CsvConfig.defaultConfig());
     }
 
@@ -146,7 +168,11 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> List<T> parse(@NotNull InputStream inputStream, @NotNull Class<T> targetClass, @NotNull CsvConfig config) throws IOException {
+    public static <T> List<T> parse(
+            @NotNull InputStream inputStream,
+            @NotNull Class<T> targetClass,
+            @NotNull CsvConfig config
+    ) throws IOException {
         return parseList(inputStream, CsvRowAdapters.get(targetClass), config);
     }
 
@@ -159,7 +185,11 @@ public final class CsvMapper {
      * @throws IOException 写入失败时抛出
      * @throws CsvMappingException 类型映射失败时抛出
      */
-    public static <T> void serialize(@NotNull File file, @NotNull List<T> objects, @NotNull CsvTypeToken<List<T>> csvTypeToken) throws IOException {
+    public static <T> void serialize(
+            @NotNull File file,
+            @NotNull List<T> objects,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken
+    ) throws IOException {
         serialize(file, objects, csvTypeToken, CsvWriteConfig.defaultConfig());
     }
 
@@ -174,7 +204,12 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @SuppressWarnings("unchecked")
-    public static <T> void serialize(@NotNull File file, @NotNull List<T> objects, @NotNull CsvTypeToken<List<T>> csvTypeToken, @NotNull CsvWriteConfig config) throws IOException {
+    public static <T> void serialize(
+            @NotNull File file,
+            @NotNull List<T> objects,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken,
+            @NotNull CsvWriteConfig config
+    ) throws IOException {
         CsvRowAdapter<T> rowAdapter = (CsvRowAdapter<T>) listElementAdapter(csvTypeToken);
         serializeList(FileIO.outputStream(file), objects, rowAdapter, config);
     }
@@ -204,7 +239,11 @@ public final class CsvMapper {
      * @throws IOException 写入失败时抛出
      * @throws CsvMappingException 列表为空或类型映射失败时抛出
      */
-    public static <T> void serialize(@NotNull File file, @NotNull List<T> objects, @NotNull CsvWriteConfig config) throws IOException {
+    public static <T> void serialize(
+            @NotNull File file,
+            @NotNull List<T> objects,
+            @NotNull CsvWriteConfig config
+    ) throws IOException {
         CsvRowAdapter<T> rowAdapter = inferElementAdapter(objects);
         serializeList(FileIO.outputStream(file), objects, rowAdapter, config);
     }
@@ -218,7 +257,11 @@ public final class CsvMapper {
      * @throws IOException 写入失败时抛出
      * @throws CsvMappingException 类型映射失败时抛出
      */
-    public static <T> void serialize(@NotNull OutputStream outputStream, @NotNull List<T> objects, @NotNull CsvTypeToken<List<T>> csvTypeToken) throws IOException {
+    public static <T> void serialize(
+            @NotNull OutputStream outputStream,
+            @NotNull List<T> objects,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken
+    ) throws IOException {
         serialize(outputStream, objects, csvTypeToken, CsvWriteConfig.defaultConfig());
     }
 
@@ -233,7 +276,12 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @SuppressWarnings("unchecked")
-    public static <T> void serialize(@NotNull OutputStream outputStream, @NotNull List<T> objects, @NotNull CsvTypeToken<List<T>> csvTypeToken, @NotNull CsvWriteConfig config) throws IOException {
+    public static <T> void serialize(
+            @NotNull OutputStream outputStream,
+            @NotNull List<T> objects,
+            @NotNull CsvTypeToken<List<T>> csvTypeToken,
+            @NotNull CsvWriteConfig config
+    ) throws IOException {
         serializeList(outputStream, objects, (CsvRowAdapter<T>) listElementAdapter(csvTypeToken), config);
     }
 
@@ -267,6 +315,54 @@ public final class CsvMapper {
     }
 
     /**
+     * 按需生成数据行并序列化到文件
+     *
+     * @param file 目标 CSV 文件
+     * @param rowType 行数据类型
+     * @param rowCount 数据总行数，不含表头
+     * @param config 写入配置
+     * @param provider 按索引提供数据行
+     * @throws IOException 获取或写入数据失败时抛出
+     */
+    public static <T> void serialize(
+            @NotNull File file,
+            @NotNull Class<T> rowType, int rowCount,
+            @NotNull CsvWriteConfig config,
+            @NotNull CsvRowProvider<? extends T> provider
+    ) throws IOException {
+        // 打开文件会覆盖原内容，先校验行数和行类型。
+        checkRowCount(rowCount);
+        try (CsvObjectWriter<T> writer = objectWriter(file, rowType, config)) {
+            writer.writeHeader();
+            writer.writeAll(rowCount, provider);
+        }
+    }
+
+    /**
+     * 按需生成数据行并序列化到输出流
+     *
+     * @param outputStream 输出流
+     * @param rowType 行数据类型
+     * @param rowCount 数据总行数，不含表头
+     * @param config 写入配置
+     * @param provider 按索引提供数据行
+     * @throws IOException 获取或写入数据失败时抛出
+     */
+    public static <T> void serialize(
+            @NotNull OutputStream outputStream,
+            @NotNull Class<T> rowType,
+            int rowCount,
+            @NotNull CsvWriteConfig config,
+            @NotNull CsvRowProvider<? extends T> provider
+    ) throws IOException {
+        checkRowCount(rowCount);
+        try (CsvObjectWriter<T> writer = objectWriter(outputStream, rowType, config)) {
+            writer.writeHeader();
+            writer.writeAll(rowCount, provider);
+        }
+    }
+
+    /**
      * 创建对象读取器
      * 
      * @param file CSV 文件
@@ -275,7 +371,10 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectReader<T> objectReader(@NotNull File file, @NotNull Class<T> targetClass) throws IOException {
+    public static <T> CsvObjectReader<T> objectReader(
+            @NotNull File file,
+            @NotNull Class<T> targetClass
+    ) throws IOException {
         return objectReader(file, targetClass, CsvConfig.defaultConfig());
     }
 
@@ -289,9 +388,13 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectReader<T> objectReader(@NotNull File file, @NotNull Class<T> targetClass, @NotNull CsvConfig config) throws IOException {
+    public static <T> CsvObjectReader<T> objectReader(
+            @NotNull File file,
+            @NotNull Class<T> targetClass,
+            @NotNull CsvConfig config
+    ) throws IOException {
         CsvRowAdapter<T> rowAdapter = CsvRowAdapters.get(targetClass);
-        return new CsvObjectReader<>(reader(FileIO.inputStream(file), resolveHeaderMode(config, rowAdapter)), rowAdapter);
+        return objectReader(FileIO.inputStream(file), rowAdapter, config);
     }
 
     /**
@@ -302,7 +405,10 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectReader<T> objectReader(@NotNull InputStream inputStream, @NotNull Class<T> targetClass) {
+    public static <T> CsvObjectReader<T> objectReader(
+            @NotNull InputStream inputStream,
+            @NotNull Class<T> targetClass
+    ) {
         return objectReader(inputStream, targetClass, CsvConfig.defaultConfig());
     }
 
@@ -315,9 +421,12 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectReader<T> objectReader(@NotNull InputStream inputStream, @NotNull Class<T> targetClass, @NotNull CsvConfig config) {
-        CsvRowAdapter<T> rowAdapter = CsvRowAdapters.get(targetClass);
-        return new CsvObjectReader<>(reader(inputStream, resolveHeaderMode(config, rowAdapter)), rowAdapter);
+    public static <T> CsvObjectReader<T> objectReader(
+            @NotNull InputStream inputStream,
+            @NotNull Class<T> targetClass,
+            @NotNull CsvConfig config
+    ) {
+        return objectReader(inputStream, CsvRowAdapters.get(targetClass), config);
     }
 
     /**
@@ -329,7 +438,10 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectWriter<T> objectWriter(@NotNull File file, @NotNull Class<T> sourceClass) throws IOException {
+    public static <T> CsvObjectWriter<T> objectWriter(
+            @NotNull File file,
+            @NotNull Class<T> sourceClass
+    ) throws IOException {
         return objectWriter(file, sourceClass, CsvWriteConfig.defaultConfig());
     }
 
@@ -343,9 +455,13 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectWriter<T> objectWriter(@NotNull File file, @NotNull Class<T> sourceClass, @NotNull CsvWriteConfig config) throws IOException {
+    public static <T> CsvObjectWriter<T> objectWriter(
+            @NotNull File file,
+            @NotNull Class<T> sourceClass,
+            @NotNull CsvWriteConfig config
+    ) throws IOException {
         CsvRowAdapter<T> rowAdapter = CsvRowAdapters.get(sourceClass);
-        return new CsvObjectWriter<>(writer(FileIO.outputStream(file), config), rowAdapter);
+        return new CsvObjectWriter<>(writer(file, config), rowAdapter, config);
     }
 
     /**
@@ -356,7 +472,10 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectWriter<T> objectWriter(@NotNull OutputStream outputStream, @NotNull Class<T> sourceClass) {
+    public static <T> CsvObjectWriter<T> objectWriter(
+            @NotNull OutputStream outputStream,
+            @NotNull Class<T> sourceClass
+    ) {
         return objectWriter(outputStream, sourceClass, CsvWriteConfig.defaultConfig());
     }
 
@@ -369,8 +488,13 @@ public final class CsvMapper {
      * @throws CsvMappingException 类型映射失败时抛出
      */
     @NotNull
-    public static <T> CsvObjectWriter<T> objectWriter(@NotNull OutputStream outputStream, @NotNull Class<T> sourceClass, @NotNull CsvWriteConfig config) {
-        return new CsvObjectWriter<>(writer(outputStream, config), CsvRowAdapters.get(sourceClass));
+    public static <T> CsvObjectWriter<T> objectWriter(
+            @NotNull OutputStream outputStream,
+            @NotNull Class<T> sourceClass,
+            @NotNull CsvWriteConfig config
+    ) {
+        CsvRowAdapter<T> rowAdapter = CsvRowAdapters.get(sourceClass);
+        return new CsvObjectWriter<>(writer(outputStream, config), rowAdapter, config);
     }
 
     /**
@@ -514,6 +638,24 @@ public final class CsvMapper {
     }
 
     /**
+     * 根据行类型确定表头模式，创建对象读取器
+     *
+     * @param inputStream 输入流
+     * @param rowAdapter 行适配器
+     * @param config 解析配置
+     * @return 对象读取器
+     */
+    @NotNull
+    private static <T> CsvObjectReader<T> objectReader(
+            @NotNull InputStream inputStream,
+            @NotNull CsvRowAdapter<T> rowAdapter,
+            @NotNull CsvConfig config
+    ) {
+        CsvConfig resolved = resolveHeaderMode(config, rowAdapter);
+        return new CsvObjectReader<>(reader(inputStream, resolved), rowAdapter, resolved.getProgressListener());
+    }
+
+    /**
      * 解析输入流并关闭
      *
      * @param inputStream 输入流
@@ -522,9 +664,13 @@ public final class CsvMapper {
      * @throws IOException 读取失败时抛出
      */
     @NotNull
-    private static <T> List<T> parseList(@NotNull InputStream inputStream, @NotNull CsvRowAdapter<T> rowAdapter, @NotNull CsvConfig config) throws IOException {
-        try (CsvObjectReader<T> objectReader = new CsvObjectReader<>(reader(inputStream, resolveHeaderMode(config, rowAdapter)), rowAdapter)) {
-            return objectReader.readAll();
+    private static <T> List<T> parseList(
+            @NotNull InputStream inputStream,
+            @NotNull CsvRowAdapter<T> rowAdapter,
+            @NotNull CsvConfig config
+    ) throws IOException {
+        try (CsvObjectReader<T> reader = objectReader(inputStream, rowAdapter, config)) {
+            return reader.readAll();
         }
     }
 
@@ -537,12 +683,27 @@ public final class CsvMapper {
      * @param config 写入配置
      * @throws IOException 写入失败时抛出
      */
-    private static <T> void serializeList(@NotNull OutputStream outputStream, @NotNull List<T> objects, @NotNull CsvRowAdapter<T> rowAdapter, @NotNull CsvWriteConfig config) throws IOException {
-        try (CsvObjectWriter<T> objectWriter = new CsvObjectWriter<>(writer(outputStream, config), rowAdapter)) {
-            if (config.getHeaderMode() != HeaderMode.ABSENT) {
-                objectWriter.writeHeader();
-            }
-            objectWriter.writeAll(objects);
+    private static <T> void serializeList(
+            @NotNull OutputStream outputStream,
+            @NotNull List<T> objects,
+            @NotNull CsvRowAdapter<T> rowAdapter,
+            @NotNull CsvWriteConfig config
+    ) throws IOException {
+        try (CsvObjectWriter<T> writer = new CsvObjectWriter<>(writer(outputStream, config), rowAdapter, config)) {
+            writer.writeHeader();
+            writer.writeAll(objects);
+        }
+    }
+
+    /**
+     * 在写入表头前校验数据行数
+     *
+     * @param rowCount 数据总行数
+     * @throws IllegalArgumentException 数据行数为负数时抛出
+     */
+    private static void checkRowCount(int rowCount) {
+        if (rowCount < 0) {
+            throw new IllegalArgumentException("Row count must not be negative");
         }
     }
 }

@@ -35,14 +35,36 @@ public class CsvObjectReader<T> implements Closeable {
     private final CsvRowAdapter<T> mRowAdapter;
 
     /**
+     * 批量读取进度监听器
+     */
+    @Nullable
+    private final CsvProgressListener mProgressListener;
+
+    /**
      * 构造函数
      *
      * @param csvReader CSV 读取器
      * @param rowAdapter 行适配器
      */
     public CsvObjectReader(@NotNull CsvReader csvReader, @NotNull CsvRowAdapter<T> rowAdapter) {
+        this(csvReader, rowAdapter, null);
+    }
+
+    /**
+     * 创建带批量读取进度通知的对象读取器
+     *
+     * @param csvReader CSV 读取器
+     * @param rowAdapter 行适配器
+     * @param listener 批量读取进度监听器
+     */
+    public CsvObjectReader(
+            @NotNull CsvReader csvReader,
+            @NotNull CsvRowAdapter<T> rowAdapter,
+            @Nullable CsvProgressListener listener
+    ) {
         this.mCsvReader = csvReader;
         this.mRowAdapter = rowAdapter;
+        this.mProgressListener = listener;
     }
 
     /**
@@ -72,6 +94,9 @@ public class CsvObjectReader<T> implements Closeable {
         CsvRow row;
         while ((row = mCsvReader.readNextRow()) != null) {
             result.add(mRowAdapter.map(row));
+            if (mProgressListener != null) {
+                mProgressListener.onProgress(result.size(), CsvProgressListener.UNKNOWN_TOTAL);
+            }
         }
         return result;
     }

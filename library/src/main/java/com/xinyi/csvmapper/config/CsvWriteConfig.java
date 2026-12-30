@@ -1,5 +1,12 @@
 package com.xinyi.csvmapper.config;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 /**
  * CSV 写入专用配置
  *
@@ -21,6 +28,12 @@ public class CsvWriteConfig extends CsvConfig {
     private final boolean forceQuoteAll;
 
     /**
+     * 自定义表头，未指定时使用行适配器提供的列名
+     */
+    @Nullable
+    private final List<String> header;
+
+    /**
      * 构造函数
      *
      * @param builder 写入构建器
@@ -29,6 +42,7 @@ public class CsvWriteConfig extends CsvConfig {
         super(builder);
         this.lineSeparator = builder.lineSeparator;
         this.forceQuoteAll = builder.forceQuoteAll;
+        this.header = builder.header;
     }
 
     public String getLineSeparator() {
@@ -39,11 +53,23 @@ public class CsvWriteConfig extends CsvConfig {
         return forceQuoteAll;
     }
 
+    @Nullable
+    public List<String> getHeader() {
+        return header;
+    }
+
+    /**
+     * 创建写入配置构建器
+     */
+    public static WriteBuilder builder() {
+        return new WriteBuilder();
+    }
+
     /**
      * 创建默认写入配置
      */
     public static CsvWriteConfig defaultConfig() {
-        return new WriteBuilder().build();
+        return builder().build();
     }
 
     /**
@@ -55,6 +81,20 @@ public class CsvWriteConfig extends CsvConfig {
         private String lineSeparator = System.lineSeparator();
         /// 是否强制所有字段加引号（默认：false）
         private boolean forceQuoteAll = false;
+        private List<String> header;
+
+        /**
+         * 指定序列化时的表头，列名顺序与数据列一致
+         *
+         * <p> {@link HeaderMode#ABSENT} 模式下省略表头。</p>
+         *
+         * @param header 列名列表
+         * @return 当前构建器
+         */
+        public WriteBuilder header(@NotNull List<String> header) {
+            this.header = Collections.unmodifiableList(new ArrayList<>(header));
+            return this;
+        }
 
         /**
          * 设置行分隔符

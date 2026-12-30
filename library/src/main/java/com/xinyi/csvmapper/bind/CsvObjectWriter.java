@@ -1,12 +1,15 @@
 package com.xinyi.csvmapper.bind;
 
 import com.xinyi.csvmapper.buffered.writer.CsvWriter;
+import com.xinyi.csvmapper.config.CsvWriteConfig;
+import com.xinyi.csvmapper.config.HeaderMode;
 import com.xinyi.csvmapper.mapper.CsvRowAdapter;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -32,25 +35,53 @@ public class CsvObjectWriter<T> implements Closeable {
     private final CsvRowAdapter<T> mRowAdapter;
 
     /**
+     * 表头及批量写入进度配置
+     */
+    private final CsvWriteConfig mConfig;
+
+    /**
      * 构造函数
      *
      * @param csvWriter CSV 写入器
      * @param rowAdapter 行适配器
      */
     public CsvObjectWriter(@NotNull CsvWriter csvWriter, @NotNull CsvRowAdapter<T> rowAdapter) {
+        this(csvWriter, rowAdapter, CsvWriteConfig.defaultConfig());
+    }
+
+    /**
+     * 使用指定配置创建对象写入器
+     *
+     * @param csvWriter CSV 写入器
+     * @param rowAdapter 行适配器
+     * @param config 写入配置
+     */
+    public CsvObjectWriter(
+            @NotNull CsvWriter csvWriter,
+            @NotNull CsvRowAdapter<T> rowAdapter,
+            @NotNull CsvWriteConfig config) {
         this.mCsvWriter = csvWriter;
         this.mRowAdapter = rowAdapter;
+        this.mConfig = config;
     }
 
     /**
      * 写入表头
      *
-     * <p> 行类型没有表头时不写入。</p>
+     * <p> 优先使用自定义列名，未指定时由行适配器提供。</p>
      *
      * @throws IOException 写入失败时抛出
      */
     public void writeHeader() throws IOException {
-        List<String> header = mRowAdapter.header();
+        if (mConfig.getHeaderMode() == HeaderMode.ABSENT) {
+            return;
+        }
+
+        List<String> header = mConfig.getHeader();
+        if (header == null) {
+            header = mRowAdapter.header();
+        }
+
         if (header != null) {
             mCsvWriter.writeHeader(header);
         }
@@ -73,8 +104,30 @@ public class CsvObjectWriter<T> implements Closeable {
      * @throws IOException 写入失败时抛出
      */
     public void writeAll(@NotNull List<T> objects) throws IOException {
-        for (T object : objects) {
-            writeObject(object);
+        // 顺序遍历，避免链表按索引取值时反复查找。
+        Iterator<T> iterator = objects.iterator();
+        writeAll(objects.size(), index -> iterator.next());
+    }
+
+    /**
+     * 按索引逐行获取数据并写入
+     *
+     * @param rowCount 数据总行数
+     * @param provider 行数据提供器
+     * @throws IllegalArgumentException 数据行数为负数时抛出
+     * @throws IOException 获取或写入数据失败时抛出
+     */
+    public void writeAll(int rowCount, @NotNull CsvRowProvider<? extends T> provider) throws IOException {
+        if (rowCount < 0) {
+            throw new IllegalArgumentException("Row count must not be negative");
+        }
+
+        CsvProgressListener listener = mConfig.getProgressListener();
+        for (int index = 0; index < rowCount; index++) {
+            writeObject(provider.getRow(index));
+            if (listener != null) {
+                listener.onProgress(index + 1, rowCount);
+            }
         }
     }
 
