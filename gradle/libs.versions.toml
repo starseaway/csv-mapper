@@ -1,6 +1,7 @@
 [versions]
-agp = "9.3.2"
+agp = "8.4.2"
 androidBasic = "1.6.5"
+jetbrainsAnnotations = "23.0.0"
 coreKtx = "1.10.0"
 deviceToolkit = "2.0.2"
 fileToolkit = "1.1.1"
@@ -17,6 +18,7 @@ immersionbar = "3.2.2"
 
 [libraries]
 android-basic = { module = "com.github.starseaway:android-basic", version.ref = "androidBasic" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrainsAnnotations" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 device-toolkit = { module = "com.github.starseaway:device-toolkit", version.ref = "deviceToolkit" }
 file-toolkit = { module = "com.github.starseaway:file-toolkit", version.ref = "fileToolkit" }

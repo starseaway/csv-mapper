@@ -38,16 +38,20 @@ android {
     }
 }
 
-afterEvaluate {
-    publishing {
-        publications {
-            release(MavenPublication) {
-                from components.release
+publishing {
+    publications {
+        release(MavenPublication) {
+            groupId = 'com.github.starseaway'
+            artifactId = 'csv-mapper'
+            version = providers.environmentVariable('VERSION').getOrElse('LOCAL-SNAPSHOT')
 
-                groupId = 'com.github.starseaway'
-                artifactId = 'csv-mapper'
-                version = project.version.toString()
+            afterEvaluate {
+                from components.release
             }
         }
     }
+}
+
+dependencies {
+    compileOnly(libs.jetbrains.annotations)
 }
