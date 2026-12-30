@@ -40,7 +40,7 @@ final class CollectionRowAdapter<T> implements CsvRowAdapter<T> {
      *
      * @param collectionClass 集合类型
      * @param elementType 元素类型，无法确定时使用 String
-     * @throws CsvMappingException 元素类型不支持或集合无法实例化时抛出
+     * @throws CsvMappingException 元素类型不支持时抛出
      */
     CollectionRowAdapter(@NotNull Class<T> collectionClass, @Nullable Class<?> elementType) {
         this.mCollectionClass = collectionClass;
@@ -51,9 +51,6 @@ final class CollectionRowAdapter<T> implements CsvRowAdapter<T> {
         } else {
             this.mElementType = CsvCells.requireSupported(elementType, collectionClass);
         }
-
-        // 提前校验，避免读取到一半才发现无法实例化
-        newCollection(0);
     }
 
     @Nullable
@@ -77,6 +74,7 @@ final class CollectionRowAdapter<T> implements CsvRowAdapter<T> {
     @NotNull
     @Override
     public T map(@NotNull CsvRow row) {
+        // 仅反序列化时创建集合，写入时也能使用只读列表。
         Collection<Object> collection = newCollection(row.size());
         for (int i = 0; i < row.size(); i++) {
             collection.add(CsvCells.parse(mElementType, row, i, mCollectionClass));
