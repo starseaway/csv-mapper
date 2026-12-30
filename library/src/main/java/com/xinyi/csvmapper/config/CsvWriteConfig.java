@@ -3,6 +3,7 @@ package com.xinyi.csvmapper.config;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,6 +29,11 @@ public class CsvWriteConfig extends CsvConfig {
     private final boolean forceQuoteAll;
 
     /**
+     * 是否在 UTF-8 输出开头写入字节序标记
+     */
+    private final boolean writeBom;
+
+    /**
      * 自定义表头，未指定时使用行适配器提供的列名
      */
     @Nullable
@@ -40,8 +46,13 @@ public class CsvWriteConfig extends CsvConfig {
      */
     private CsvWriteConfig(WriteBuilder builder) {
         super(builder);
+        if (builder.writeBom && !StandardCharsets.UTF_8.equals(getCharset())) {
+            throw new IllegalArgumentException("writeBom requires UTF-8");
+        }
+
         this.lineSeparator = builder.lineSeparator;
         this.forceQuoteAll = builder.forceQuoteAll;
+        this.writeBom = builder.writeBom;
         this.header = builder.header;
     }
 
@@ -51,6 +62,10 @@ public class CsvWriteConfig extends CsvConfig {
 
     public boolean isForceQuoteAll() {
         return forceQuoteAll;
+    }
+
+    public boolean isWriteBom() {
+        return writeBom;
     }
 
     @Nullable
@@ -81,6 +96,8 @@ public class CsvWriteConfig extends CsvConfig {
         private String lineSeparator = System.lineSeparator();
         /// 是否强制所有字段加引号（默认：false）
         private boolean forceQuoteAll = false;
+        /// 是否写入 UTF-8 字节序标记（默认：false）
+        private boolean writeBom = false;
         private List<String> header;
 
         /**
@@ -113,7 +130,20 @@ public class CsvWriteConfig extends CsvConfig {
         }
 
         /**
+         * 设置是否写入 UTF-8 字节序标记，便于表格软件识别文件编码
+         *
+         * @param writeBom 为 true 时在输出开头写入一次，默认关闭
+         * @return 当前构建器
+         */
+        public WriteBuilder writeBom(boolean writeBom) {
+            this.writeBom = writeBom;
+            return this;
+        }
+
+        /**
          * 构建 {@link CsvWriteConfig}
+         *
+         * @throws IllegalArgumentException 开启 BOM 且编码为非 UTF-8 时抛出
          */
         @Override
         public CsvWriteConfig build() {

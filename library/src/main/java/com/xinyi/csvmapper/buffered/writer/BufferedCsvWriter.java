@@ -32,6 +32,11 @@ public class BufferedCsvWriter implements CsvWriter {
     private final BufferedWriter mBufferedWriter;
 
     /**
+     * 当前输出流是否还有待写入的 UTF-8 字节序标记
+     */
+    private boolean mBomPending;
+
+    /**
      * 已写入的数据行数（不含表头）
      */
     private int mWrittenRowCount = 0;
@@ -44,6 +49,7 @@ public class BufferedCsvWriter implements CsvWriter {
      */
     public BufferedCsvWriter(@NotNull OutputStream outputStream, @NotNull CsvWriteConfig config) {
         this.mConfig = config;
+        this.mBomPending = config.isWriteBom();
         this.mBufferedWriter = new BufferedWriter(new OutputStreamWriter(outputStream, config.getCharset()), 8192);
     }
 
@@ -109,6 +115,7 @@ public class BufferedCsvWriter implements CsvWriter {
      */
     @Override
     public void flush() throws IOException {
+        writeBomIfNeeded();
         mBufferedWriter.flush();
     }
 
@@ -119,7 +126,24 @@ public class BufferedCsvWriter implements CsvWriter {
      */
     @Override
     public void close() throws IOException {
-        mBufferedWriter.close();
+        try {
+            // 空文件也保留调用方指定的编码标记。
+            writeBomIfNeeded();
+        } finally {
+            mBufferedWriter.close();
+        }
+    }
+
+    /**
+     * 在表头或首行数据之前写入一次 UTF-8 字节序标记
+     *
+     * @throws IOException 写入失败时抛出
+     */
+    private void writeBomIfNeeded() throws IOException {
+        if (mBomPending) {
+            mBufferedWriter.write('\uFEFF');
+            mBomPending = false;
+        }
     }
 
     /**
@@ -129,6 +153,8 @@ public class BufferedCsvWriter implements CsvWriter {
      * @throws IOException 写入过程中发生 IO 错误
      */
     private void writeFields(@NotNull List<String> fields) throws IOException {
+        writeBomIfNeeded();
+
         final char delimiter = mConfig.getDelimiter();
         final String lineSeparator = mConfig.getLineSeparator();
         for (int i = 0; i < fields.size(); i++) {

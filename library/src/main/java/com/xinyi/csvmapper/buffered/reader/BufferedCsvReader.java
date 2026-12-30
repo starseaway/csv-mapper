@@ -11,6 +11,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -172,8 +173,15 @@ public class BufferedCsvReader implements CsvReader {
      */
     @Nullable
     private List<String> parseNextRowFields() throws IOException {
-        int firstChar = mBufferedReader.read();
-        if (firstChar == -1) {
+        int firstChar = readNextChar();
+
+        // 在解析引号和列名之前跳过流开头的 BOM，保留字段中的同名字符
+        boolean startsWithBom = mCurrentLineNumber == 0 && firstChar == '\uFEFF';
+        if (startsWithBom && StandardCharsets.UTF_8.equals(mConfig.getCharset())) {
+            firstChar = readNextChar();
+        }
+
+        if (firstChar == END_OF_FILE) {
             return null;
         }
 
